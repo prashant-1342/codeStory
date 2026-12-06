@@ -9,10 +9,10 @@ interface LandingNavbarProps {
 }
 
 const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Features", href: "#features" },
-  { label: "System Flow", href: "#architecture" },
-  { label: "Security", href: "#security" },
+  { label: "About", href: "/#about" },
+  { label: "Features", href: "/#features" },
+  { label: "System Flow", href: "/#architecture" },
+  { label: "Security", href: "/#security" },
 ];
 
 export default function LandingNavbar({ isAuthenticated }: LandingNavbarProps) {
