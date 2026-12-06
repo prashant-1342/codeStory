@@ -11,7 +11,7 @@ import RepoList from "@/components/dashboard/RepoList";
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions);
 
-  if (!session) redirect("/login");
+  if (!session) redirect("/");
 
   const repos: GithubRepo[] = await getRepos(session.accessToken!);
 

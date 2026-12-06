@@ -15,7 +15,7 @@ export default async function RepoPage({ params }: { params: Promise<{ repoName:
   const { repoName } = await params;
   const session = await getServerSession(authOptions);
 
-  if (!session) redirect("/login");
+  if (!session) redirect("/");
 
   const repos: GithubRepo[] = await getRepos(session.accessToken!);
   const repo = repos.find((r) => r.name === repoName);
