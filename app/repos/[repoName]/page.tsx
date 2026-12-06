@@ -6,6 +6,9 @@ import { GithubCommit, GithubRepo } from "@/lib/github";
 import AISummaryCard from "@/components/dashboard/AISummaryCard";
 import CommitGraph from "@/components/dashboard/CommitGraph";
 import MostChangedFiles from "@/components/dashboard/MostChangedFiles";
+import PeakCodingHours from "@/components/dashboard/PeakCodingHours";
+import CodeChurn from "@/components/dashboard/CodeChurn";
+import RepoRAGChat from "@/components/dashboard/RepoRAGChat";
 import RepoStats from "@/components/dashboard/RepoStats";
 import RepoHealthSnapshot from "@/components/dashboard/RepoHealthSnapshot";
 import Navbar from "@/components/layout/Navbar";
@@ -69,7 +72,14 @@ export default async function RepoPage({ params }: { params: Promise<{ repoName:
 
         <AISummaryCard commits={commits} repoName={repo.name} />
 
+        <RepoRAGChat commits={commits} owner={repo.owner.login} repo={repo.name} />
+
         <CommitGraph commits={commits} />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <PeakCodingHours commits={commits} />
+          <CodeChurn commits={commits} owner={repo.owner.login} repo={repo.name} />
+        </div>
 
         <MostChangedFiles commits={commits} owner={repo.owner.login} repo={repo.name} />
 

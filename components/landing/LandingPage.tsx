@@ -12,40 +12,40 @@ interface LandingPageProps {
 
 const features = [
   {
-    badge: "AI Narrative",
-    title: "AI Commit & Weekly Summaries",
+    badge: "Groq LPU · LLaMA 3.3",
+    title: "AI Changelogs & Weekly Summaries",
     description:
-      "Turns dozens of technical commit messages into a clear, plain-English summary of what was shipped, fixed, and improved.",
+      "Turns commit history into contextual changelogs using Groq's LPU inference engine (LLaMA 3.3), cached in Supabase to cut redundant API calls.",
+  },
+  {
+    badge: "RAG Pipeline",
+    title: "Grounded Repo Q&A",
+    description:
+      "Chunks commit history and diffs, generates embeddings, runs cosine similarity search, and feeds top context to the LLM for grounded answers.",
+  },
+  {
+    badge: "Analytics · 4 Views",
+    title: "Peak Hours & Code Churn",
+    description:
+      "Tracks 24-hour peak coding hours alongside per-commit additions vs. deletions, churn ratio, and net lines changed.",
+  },
+  {
+    badge: "Hotspots",
+    title: "Most-Changed Files & Line Stats",
+    description:
+      "Surfaces high-churn files and per-repository lines added/deleted so you can see exactly where engineering effort goes.",
   },
   {
     badge: "Persona",
     title: "AI Coding Personality",
     description:
-      "Analyzes your commit timing, frequency, and repo focus to craft a fun, insightful developer personality profile.",
-  },
-  {
-    badge: "Analytics",
-    title: "Commit Activity Graphs",
-    description:
-      "Visualizes coding momentum and activity trends over time with clean interactive charts for every repository.",
-  },
-  {
-    badge: "Hotspots",
-    title: "Most Changed Files",
-    description:
-      "Automatically highlights which files and modules are evolving fastest so you can see where engineering effort goes.",
+      "Analyzes your commit timing, frequency, and repo focus to craft a shareable developer personality profile.",
   },
   {
     badge: "Overview",
-    title: "Repo Health Snapshot",
+    title: "Repo Health & Deep Dives",
     description:
-      "Instant pulse check on repository status, primary language, stars, forks, and recent maintenance activity.",
-  },
-  {
-    badge: "Workspace",
-    title: "Per-Repo Deep Dives",
-    description:
-      "Switch seamlessly from your high-level developer dashboard into focused analytics for any connected repository.",
+      "Instant pulse check on open issues, PRs, license, CI/test setup, and per-repo commit activity graphs.",
   },
 ];
 
@@ -540,21 +540,12 @@ export default function LandingPage({ isAuthenticated }: LandingPageProps) {
                   <span className="text-xs font-bold text-amber-700">Auto-Fallback</span>
                 </div>
                 <h3 className="text-base font-black text-gray-900">
-                  Multi-LLM Engine
+                  RAG + Multi-LLM Engine
                 </h3>
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-black text-gray-800 pt-0.5">
-                  <span className="bg-white border border-gray-900 px-2 py-0.5 rounded">
-                    Groq Llama 3.3
-                  </span>
-                  <span className="text-amber-600">→</span>
-                  <span className="bg-white border border-gray-900 px-2 py-0.5 rounded">
-                    Claude 3.5
-                  </span>
-                  <span className="text-amber-600">→</span>
-                  <span className="bg-white border border-gray-900 px-2 py-0.5 rounded">
-                    Gemini
-                  </span>
-                </div>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Chunks &amp; embeds diffs for cosine similarity retrieval, then
+                  runs Groq LLaMA 3.3 (Claude / Gemini fallback).
+                </p>
               </div>
 
               <div className="flex items-center justify-center text-amber-600 font-black text-2xl rotate-90 lg:rotate-0">

@@ -86,15 +86,25 @@ export async function getCommitFiles(accessToken: string, owner: string, repo: s
   return data.files ?? [];
 }
 
+export interface CommitChurnItem {
+  sha: string;
+  message: string;
+  date: string;
+  additions: number;
+  deletions: number;
+}
+
 export interface RepoStats {
   totalAdditions: number;
   totalDeletions: number;
   totalChanges: number;
+  perCommit: CommitChurnItem[];
 }
 
 export async function getRepoStats(accessToken: string, owner: string, repo: string, commits: GithubCommit[]): Promise<RepoStats> {
+  const targetCommits = commits.slice(0, 15);
   const details = await Promise.all(
-    commits.slice(0, 15).map((c) =>
+    targetCommits.map((c) =>
       fetch(`https://api.github.com/repos/${owner}/${repo}/commits/${c.sha}`, {
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -104,14 +114,75 @@ export async function getRepoStats(accessToken: string, owner: string, repo: str
     )
   );
 
-  return details.reduce(
+  const perCommit: CommitChurnItem[] = details.map((detail, idx) => ({
+    sha: targetCommits[idx].sha.slice(0, 7),
+    message: targetCommits[idx].commit.message.split("\n")[0],
+    date: targetCommits[idx].commit.author.date,
+    additions: detail.stats?.additions ?? 0,
+    deletions: detail.stats?.deletions ?? 0,
+  }));
+
+  return details.reduce<RepoStats>(
     (acc, detail) => ({
+      ...acc,
       totalAdditions: acc.totalAdditions + (detail.stats?.additions ?? 0),
       totalDeletions: acc.totalDeletions + (detail.stats?.deletions ?? 0),
       totalChanges: acc.totalChanges + (detail.stats?.total ?? 0),
     }),
-    { totalAdditions: 0, totalDeletions: 0, totalChanges: 0 }
+    { totalAdditions: 0, totalDeletions: 0, totalChanges: 0, perCommit }
   );
+}
+
+export interface GithubCommitDiffDetail {
+  sha: string;
+  message: string;
+  author: string;
+  date: string;
+  files: Array<{
+    filename: string;
+    status: string;
+    additions: number;
+    deletions: number;
+    patch?: string;
+  }>;
+}
+
+export async function getCommitDiffs(
+  accessToken: string,
+  owner: string,
+  repo: string,
+  commits: GithubCommit[]
+): Promise<GithubCommitDiffDetail[]> {
+  const targetCommits = commits.slice(0, 12);
+  const details = await Promise.all(
+    targetCommits.map(async (c) => {
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits/${c.sha}`, {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          Accept: "application/vnd.github.v3+json",
+        },
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return {
+        sha: c.sha.slice(0, 7),
+        message: c.commit.message,
+        author: c.commit.author.name,
+        date: c.commit.author.date,
+        files: Array.isArray(data.files)
+          ? data.files.map((f: { filename: string; status: string; additions: number; deletions: number; patch?: string }) => ({
+              filename: f.filename,
+              status: f.status ?? "modified",
+              additions: f.additions ?? 0,
+              deletions: f.deletions ?? 0,
+              patch: f.patch,
+            }))
+          : [],
+      } satisfies GithubCommitDiffDetail;
+    })
+  );
+
+  return details.filter((item): item is GithubCommitDiffDetail => item !== null);
 }
 
 export interface RepoHealth {
